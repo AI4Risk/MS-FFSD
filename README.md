@@ -50,7 +50,7 @@ We use a multi-agent semantic enrichment framework grounded in transaction behav
 
 - The Temporal Agent, User Agent, and Merchant Agent construct temporal, user, and merchant semantics, respectively.
 - The Consistency Agent iteratively refines cross-entity semantic consistency over observed user–merchant interactions.
-- The Textual Agent then generates entity-level descriptions from the refined structured state.
+- The Textual Agent then generates merchant descriptions from the refined structured state.
 
 Throughout the enrichment process, the original transaction structure and fraud labels are preserved.
 
@@ -62,10 +62,10 @@ Throughout the enrichment process, the original transaction structure and fraud 
 🚀**Quick Start** : The released MS-FFSD is available at `dataset/MS-FFSD.zip`
 
 <p align="center">
-  <img src="assets/table.png" width="75%" alt="MS-FFSD dataset organization">
+  <img src="assets/table.png" width="65%" alt="MS-FFSD dataset organization">
 </p>
 <p align="center">
-  <em>Organization of the five released CSV files in MS-FFSD.</em>
+  <em>Organization of the four released CSV files in MS-FFSD.</em>
 </p>
 
 
@@ -96,12 +96,7 @@ Throughout the enrichment process, the original transaction structure and fraud 
 - `MCC_level2` : Fine-grained merchant category within `MCC_level1`.
 - `Merchant_name` : Synthetic English merchant name.
 
-📝 *user_description.csv*
-
-- `Source` : Foreign key to the user table.
-- `User_description` : Textual description of the user's consumption behavior and semantic profile.
-
-🏬 *merchant_description.csv*
+📝 *merchant_description.csv*
 
 - `Target` : Foreign key to the merchant table.
 - `Merchant_description` : Textual description of the merchant's business characteristics and behavioral context.
@@ -142,7 +137,7 @@ The semantic enrichment framework is implemented in this repository using S-FFSD
 
 - Python 3.10 or later
 - Packages listed in `requirements.txt`
-- An OpenAI-compatible chat-completions endpoint for textual description generation
+- An OpenAI-compatible chat-completions endpoint for merchant textual description generation
 
 ```bash
 pip install -r requirements.txt
@@ -155,7 +150,7 @@ pip install -r requirements.txt
 Download `S-FFSD.zip` from the `data` directory of the official [AI4Risk/antifraud](https://github.com/AI4Risk/antifraud) repository. Extract the archive and place the resulting file at:
 
 ```text
-data/S-FFSD.csv
+input/S-FFSD.csv
 ```
 
 The S-FFSD table must contain:
@@ -204,7 +199,7 @@ Run the complete pipeline with:
 python run_pipeline.py all   --base-url "$LLM_BASE_URL"   --api-key "$LLM_API_KEY"   --model "$LLM_MODEL"
 ```
 
-The textual generation stage uses deterministic templates for single-transaction users and calls the LLM only for multi-transaction users and merchants. Interrupted LLM generation resumes from checkpoints in `work/checkpoints/`.
+`describe` builds merchant profiles, generates merchant names and descriptions with the LLM, and deduplicates merchant names. Rerunning the stage resumes merchant description generation from `work/checkpoints/target_long_text.jsonl` when available.
 
 ### 📦 Publishing and Validation
 
